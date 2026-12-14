@@ -12,7 +12,7 @@ select{background:#192b45;color:white;padding:12px;border:1px solid #385475;bord
 .bad{color:#ff8b92}.good{color:#54e2b6}.footer{margin-top:28px;font-size:13px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}}@media(max-width:480px){body{padding:14px}.grid{grid-template-columns:1fr}}
 </style></head><body>
-<header><div><div class="tag">ABES · CSE · Project 09</div><h1>Expense Insights <span style="color:#35e0bd">/ 2026</span></h1><p>Personal Expense Tracker & Budget Dashboard · Synthetic sample data</p></div>
+<header><div><div class="tag">ABES · CSE · Project 09</div><h1>Expense Insights <span style="color:#35e0bd">/ 2026</span></h1><p>Personal Expense Tracker & Budget Dashboard · Synthetic sample data · Revised dataset / ₹20,000 monthly budget</p></div>
 <label>Reporting month <select id="month"><option value="all">All months</option></select></label></header>
 <main><section class="grid"><div class="card"><span>Net expenditure</span><strong id="net">—</strong></div><div class="card"><span>Gross expenses</span><strong id="gross">—</strong></div><div class="card"><span>Refunds</span><strong id="refunds">—</strong></div><div class="card"><span>Budget alerts</span><strong id="alerts">—</strong></div></section>
 <section class="charts"><div class="chart"><h3>Monthly spend vs budget</h3><div class="chart-frame"><canvas id="spendChart" width="680" height="320"></canvas></div></div><div class="chart"><h3>Spending by category</h3><div class="chart-frame"><canvas id="catChart" width="480" height="320"></canvas></div></div></section>
@@ -22,7 +22,7 @@ select{background:#192b45;color:white;padding:12px;border:1px solid #385475;bord
 const fmt=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(v);
 let data,spend,category;
 const opts={responsive:false,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#bfd3e7'}}},scales:{x:{ticks:{color:'#9eb4ca'},grid:{color:'#ffffff12'}},y:{ticks:{color:'#9eb4ca'},grid:{color:'#ffffff12'}}}};
-fetch('./data/dashboard.json').then(r=>{if(!r.ok)throw Error('Dataset not found');return r.json()}).then(d=>{data=d;for(const m of d.months){let o=document.createElement('option');o.value=m.month;o.textContent=m.month;document.querySelector('#month').appendChild(o)}document.querySelector('#month').addEventListener('change',render);render()}).catch(e=>document.querySelector('main').textContent='Dashboard data could not load: '+e.message);
+fetch('./data/dashboard.json?v=20261215-budget20000',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Dataset not found');return r.json()}).then(d=>{data=d;for(const m of d.months){let o=document.createElement('option');o.value=m.month;o.textContent=m.month;document.querySelector('#month').appendChild(o)}document.querySelector('#month').addEventListener('change',render);render()}).catch(e=>document.querySelector('main').textContent='Dashboard data could not load: '+e.message);
 function render(){const m=document.querySelector('#month').value;
 const transactions=data.transactions.filter(x=>m==='all'||x.month===m);const months=data.months.filter(x=>m==='all'||x.month===m);
 let gross=transactions.filter(x=>x.entry_type==='expense').reduce((a,x)=>a+Number(x.amount),0);let refunds=transactions.filter(x=>x.entry_type==='refund').reduce((a,x)=>a+Number(x.amount),0);
