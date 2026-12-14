@@ -31,7 +31,7 @@ def run(raw_path="data/raw/expenses.csv",clean_dir="data/clean",processed_dir="d
     m=monthly_summary(df);m.to_csv(p/"monthly_summary.csv",index=False)
     df.groupby("category",as_index=False).signed_amount.sum().round(2).to_csv(p/"category_summary.csv",index=False)
     pd.DataFrame({"month":[f"2026-{i:02d}" for i in range(1,13)],"budget_amount":15000}).to_csv(p/"monthly_budgets.csv",index=False)
-    r["monthly_reconciliation_pass"]=abs(m.net_expense.sum()-df.signed_amount.sum())<0.005
+    r["monthly_reconciliation_pass"]=bool(abs(m.net_expense.sum()-df.signed_amount.sum())<0.005)
     (p/"data_quality.json").write_text(json.dumps(r,indent=2))
     return r
 if __name__=="__main__": print(run())
