@@ -1,0 +1,2 @@
+# Project 9
+Problem: understand monthly spending and detect budget breaches. Synthetic data only. KPIs: gross spend, refunds, net spend, budget variance and transaction count. ER: categories 1:N expenses; monthly budgets join by calendar month. Validate unknown merchants, refunds and month-end boundaries. Run the pipeline for the data quality JSON and reconciliation. Oracle and Power BI execution pending.

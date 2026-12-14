@@ -1,0 +1,27 @@
+from pathlib import Path
+import pandas as pd
+import streamlit as st
+import plotly.express as px
+st.set_page_config(page_title="Expense Tracker",layout="wide")
+st.title("Personal Expense Tracker & Budget Dashboard")
+st.caption("Project 9 · Synthetic INR data")
+root=Path(__file__).resolve().parents[1]
+path=root/"data/clean/expenses_clean.csv"
+if not path.exists():
+    st.error("Generate and clean the sample data first.");st.stop()
+df=pd.read_csv(path)
+months=st.sidebar.multiselect("Months",sorted(df.month.unique()),default=sorted(df.month.unique()))
+cats=st.sidebar.multiselect("Categories",sorted(df.category.unique()),default=sorted(df.category.unique()))
+budget=st.sidebar.number_input("Monthly budget",min_value=0,value=15000)
+f=df[df.month.isin(months)&df.category.isin(cats)]
+a,b,c=st.columns(3)
+a.metric("Net spend",f"₹{f.signed_amount.sum():,.2f}")
+b.metric("Refunds",f"₹{f.loc[f.entry_type.eq('refund'),'amount'].sum():,.2f}")
+c.metric("Transactions",len(f))
+m=f.groupby("month").signed_amount.sum().reindex(months,fill_value=0).rename("net").reset_index()
+m["budget"]=budget
+m["status"]=m.net.gt(budget).map({True:"BREACH",False:"OK"})
+st.plotly_chart(px.bar(m,x="month",y=["net","budget"],barmode="group"))
+st.plotly_chart(px.bar(f.groupby("category",as_index=False).signed_amount.sum(),x="category",y="signed_amount"))
+st.dataframe(m);st.dataframe(f)
+st.download_button("Export CSV",f.to_csv(index=False),"expenses.csv")
