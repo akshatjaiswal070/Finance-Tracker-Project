@@ -40,10 +40,10 @@ def main():
                 got=Decimal(str(spend.getvalue())).quantize(Decimal("0.01"))
                 want=expected.get(month,Decimal("0.00")).quantize(Decimal("0.01"))
                 assert got==want,(month,got,want)
-                assert Decimal(str(budget.getvalue()))==Decimal("15000")
-                want_status="BREACH" if want>Decimal("15000") else "OK"
+                assert Decimal(str(budget.getvalue()))==Decimal("20000")
+                want_status="BREACH" if want>Decimal("20000") else "OK"
                 assert status.getvalue()==want_status,(month,status.getvalue(),want_status)
-                results.append({"month":month,"python_net":str(want),"oracle_net":str(got),"budget":"15000","status":status.getvalue(),"match":True})
+                results.append({"month":month,"python_net":str(want),"oracle_net":str(got),"budget":"20000","status":status.getvalue(),"match":True})
             cursor.execute("SELECT COUNT(*) FROM expenses")
             assert cursor.fetchone()[0]==305
             cursor.execute("SELECT COUNT(*) FROM categories WHERE category_name='uncategorised'")

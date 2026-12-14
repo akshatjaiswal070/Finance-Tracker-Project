@@ -12,7 +12,7 @@ if not path.exists():
 df=pd.read_csv(path)
 months=st.sidebar.multiselect("Months",sorted(df.month.unique()),default=sorted(df.month.unique()))
 cats=st.sidebar.multiselect("Categories",sorted(df.category.unique()),default=sorted(df.category.unique()))
-budget=st.sidebar.number_input("Monthly budget",min_value=0,value=15000)
+budget=st.sidebar.number_input("Monthly budget",min_value=0,value=20000)
 f=df[df.month.isin(months)&df.category.isin(cats)]
 a,b,c=st.columns(3)
 a.metric("Net spend",f"₹{f.signed_amount.sum():,.2f}")
