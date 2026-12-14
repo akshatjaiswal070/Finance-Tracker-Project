@@ -1,0 +1,2 @@
+# Oracle integration
+Use a dedicated disposable project schema only. The loader replaces all rows in the three project tables. Run sql/01_schema.sql, sql/02_views_queries.sql and sql/03_budget_check.sql in SQL Developer. Install requirements-oracle.txt. Set ORACLE_USER, ORACLE_PASSWORD and ORACLE_DSN locally; never commit credentials. Generate and process the CSVs, then run python -m src.load_oracle. The loader asserts exact monthly agreement before committing. Execution has not yet been verified against a live Oracle instance.

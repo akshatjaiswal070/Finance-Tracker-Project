@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: akshat-expense-tracker
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python -m src.generate_data && python -m src.pipeline
+    startCommand: streamlit run src/dashboard.py --server.address 0.0.0.0 --server.port $PORT

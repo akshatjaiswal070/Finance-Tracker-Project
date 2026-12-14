@@ -1,0 +1,7 @@
+Net Spend = SUM(expenses_clean[signed_amount])
+Gross Spend = CALCULATE(SUM(expenses_clean[amount]), expenses_clean[entry_type] = "expense")
+Refunds = CALCULATE(SUM(expenses_clean[amount]), expenses_clean[entry_type] = "refund")
+Budget = SUM(monthly_budgets[budget_amount])
+Remaining Budget = [Budget] - [Net Spend]
+Utilisation = DIVIDE([Net Spend], [Budget])
+Transactions = COUNTROWS(expenses_clean)
