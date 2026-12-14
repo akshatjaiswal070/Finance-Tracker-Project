@@ -1,0 +1,42 @@
+name: Build student submission ZIP
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'sql/**'
+      - 'powerbi/**'
+      - 'dashboard/**'
+      - 'docs/**'
+      - 'scripts/**'
+      - '.github/workflows/submission.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: |
+          python -m src.generate_data
+          python -m src.pipeline
+          python -m scripts.reconcile
+          python -m pytest -q
+          python -m scripts.build_static_site
+      - name: Package current project without simulated evidence
+        shell: bash
+        run: |
+          mkdir -p deliverables/finance-tracker-submission
+          cp -R src sql powerbi dashboard docs scripts tests data _site deliverables/finance-tracker-submission/
+          cp README.md requirements.txt requirements-oracle.txt render.yaml deliverables/finance-tracker-submission/
+          cd deliverables
+          zip -qr Akshat_Finance_Tracker_Submission.zip finance-tracker-submission
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Akshat-Finance-Tracker-Submission
+          path: deliverables/Akshat_Finance_Tracker_Submission.zip

@@ -1,0 +1,54 @@
+name: Oracle integration verification
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'sql/**'
+      - 'scripts/oracle_ci_verify.py'
+      - '.github/workflows/oracle-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt -r requirements-oracle.txt
+      - name: Generate reproducible dataset
+        run: |
+          python -m src.generate_data
+          python -m src.pipeline
+      - name: Generate temporary credentials
+        shell: bash
+        run: |
+          CI_PASSWORD="$(openssl rand -hex 18)"
+          echo "::add-mask::$CI_PASSWORD"
+          echo "ORACLE_CI_PASSWORD=$CI_PASSWORD" >> "$GITHUB_ENV"
+      - name: Start real Oracle Free database
+        uses: gvenzl/setup-oracle-free@v1
+        with:
+          tag: 23-slim-faststart
+          container-runtime: docker
+          app-user: finance_ci
+          app-user-password: ${{ env.ORACLE_CI_PASSWORD }}
+      - name: Validate Oracle schema, loader and budget procedure
+        env:
+          ORACLE_USER: finance_ci
+          ORACLE_PASSWORD: ${{ env.ORACLE_CI_PASSWORD }}
+          ORACLE_DSN: localhost:1521/FREEPDB1
+        run: python -m scripts.oracle_ci_verify
+      - name: Upload Oracle evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oracle-proof
+          path: |
+            reports/oracle_verified.json
+            data/processed/oracle_monthly.csv
+          if-no-files-found: warn

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal Expense Tracker | Akshat</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root{font-family:Inter,system-ui,Segoe UI,sans-serif;color:#e9f3ff;background:#091322}
+*{box-sizing:border-box}body{margin:0;padding:28px;max-width:1250px;margin:auto}a{color:#76d1ff}header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:clamp(26px,4vw,42px);margin:8px 0}p,small{color:#9bb0c8}.tag{color:#35e0bd;font-weight:700;letter-spacing:.13em;font-size:12px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.card,.chart{padding:23px;background:#132239;border:1px solid #243a52;border-radius:18px;box-shadow:0 14px 32px #0002}
+.card span{color:#9bb0c8;font-size:13px}.card strong{display:block;margin-top:12px;font-size:clamp(22px,3vw,30px)}.charts{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px}.chart{min-height:350px}
+select{background:#192b45;color:white;padding:12px;border:1px solid #385475;border-radius:10px;font:inherit}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:12px;border-bottom:1px solid #2c445d}th{color:#91b2cf;font-weight:600}td{text-align:right}td:first-child,th:first-child{text-align:left}
+.bad{color:#ff8b92}.good{color:#54e2b6}.footer{margin-top:28px;font-size:13px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}}@media(max-width:480px){body{padding:14px}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><div><div class="tag">ABES · CSE · Project 09</div><h1>Expense Insights <span style="color:#35e0bd">/ 2026</span></h1><p>Personal Expense Tracker & Budget Dashboard · Synthetic sample data</p></div>
+<label>Reporting month <select id="month"><option value="all">All months</option></select></label></header>
+<main><section class="grid"><div class="card"><span>Net expenditure</span><strong id="net">—</strong></div><div class="card"><span>Gross expenses</span><strong id="gross">—</strong></div><div class="card"><span>Refunds</span><strong id="refunds">—</strong></div><div class="card"><span>Budget alerts</span><strong id="alerts">—</strong></div></section>
+<section class="charts"><div class="chart"><h3>Monthly spend vs budget</h3><canvas id="spendChart"></canvas></div><div class="chart"><h3>Spending by category</h3><canvas id="catChart"></canvas></div></section>
+<section class="chart" style="margin-top:16px"><h3>Month-by-month performance</h3><div style="overflow-x:auto"><table><thead><tr><th>Month</th><th>Net spend</th><th>Budget</th><th>Balance</th><th>Status</th></tr></thead><tbody id="table"></tbody></table></div></section>
+</main><p class="footer">Read-only demonstration powered by generated sample transactions. <a href="https://github.com/akshatjaiswal070/Finance-Tracker-Project">Source code on GitHub</a>. Native Power BI and Oracle components are separate.</p>
+<script>
+const fmt=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(v);
+let data,spend,category;
+const opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#bfd3e7'}}},scales:{x:{ticks:{color:'#9eb4ca'},grid:{color:'#ffffff12'}},y:{ticks:{color:'#9eb4ca'},grid:{color:'#ffffff12'}}}};
+fetch('./data/dashboard.json').then(r=>{if(!r.ok)throw Error('Dataset not found');return r.json()}).then(d=>{data=d;for(const m of d.months){let o=document.createElement('option');o.value=m.month;o.textContent=m.month;document.querySelector('#month').appendChild(o)}document.querySelector('#month').addEventListener('change',render);render()}).catch(e=>document.querySelector('main').textContent='Dashboard data could not load: '+e.message);
+function render(){const m=document.querySelector('#month').value;
+const transactions=data.transactions.filter(x=>m==='all'||x.month===m);const months=data.months.filter(x=>m==='all'||x.month===m);
+let gross=transactions.filter(x=>x.entry_type==='expense').reduce((a,x)=>a+Number(x.amount),0);let refunds=transactions.filter(x=>x.entry_type==='refund').reduce((a,x)=>a+Number(x.amount),0);
+document.querySelector('#net').textContent=fmt(gross-refunds);document.querySelector('#gross').textContent=fmt(gross);document.querySelector('#refunds').textContent=fmt(refunds);document.querySelector('#alerts').textContent=months.filter(x=>x.net>x.budget).length+' / '+months.length;
+const cat={};for(const r of transactions)cat[r.category]=(cat[r.category]||0)+Number(r.signed_amount);
+const colors=['#35e0bd','#59aeff','#ffc76b','#c29aff','#fc8e93','#73d9e6','#a9c46c','#faad69','#f19ddb','#bec6ef'];
+const base={...opts};
+if(spend)spend.destroy();spend=new Chart(document.getElementById('spendChart'),{type:'bar',data:{labels:months.map(x=>x.month),datasets:[{label:'Net spend',data:months.map(x=>x.net),backgroundColor:'#35e0bd',borderRadius:6},{label:'Monthly budget',data:months.map(x=>x.budget),backgroundColor:'#47739e',borderRadius:6}]},options:base});
+if(category)category.destroy();category=new Chart(document.getElementById('catChart'),{type:'doughnut',data:{labels:Object.keys(cat),datasets:[{data:Object.values(cat),backgroundColor:colors}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#bfd3e7'}}}}});
+document.querySelector('#table').innerHTML=months.map(x=>'<tr><th>'+x.month+'</th><td>'+fmt(x.net)+'</td><td>'+fmt(x.budget)+'</td><td>'+fmt(x.budget-x.net)+'</td><td class="'+(x.net>x.budget?'bad':'good')+'">'+(x.net>x.budget?'BREACH':'OK')+'</td></tr>').join('');
+}
+</script></body></html>
