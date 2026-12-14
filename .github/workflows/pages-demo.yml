@@ -33,6 +33,8 @@ jobs:
         with:
           path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for artifact metadata to propagate
+        run: sleep 45
       - uses: actions/deploy-pages@v4
         id: deployment
         with:
