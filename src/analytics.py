@@ -37,3 +37,11 @@ def largest_expenses(df, limit=5):
         raise ValueError("Limit must be non-negative")
     return df.loc[df.entry_type.eq("expense")].nlargest(limit, "amount")
 
+
+def spending_shares(df):
+    result = category_totals(df)
+    positive = result.net_expense.clip(lower=0)
+    total = positive.sum()
+    result["share_pct"] = (positive / total * 100).round(2) if total else 0.0
+    return result
+
