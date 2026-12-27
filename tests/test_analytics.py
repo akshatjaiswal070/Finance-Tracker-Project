@@ -34,3 +34,8 @@ class TestLargestExpenses(unittest.TestCase):
         df = pd.DataFrame({"entry_type": ["refund", "expense"], "amount": [20, 5]})
         self.assertEqual(largest_expenses(df).amount.tolist(), [5])
 
+class TestSpendingShares(unittest.TestCase):
+    def test_zero_total(self):
+        df = pd.DataFrame({"category": ["food"], "signed_amount": [0]})
+        self.assertEqual(spending_shares(df).share_pct.tolist(), [0])
+
