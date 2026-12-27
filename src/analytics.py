@@ -22,3 +22,12 @@ def budget_status(summary, budget):
 def refund_totals(df):
     return df.loc[df.entry_type.eq("refund")].groupby("month", as_index=False).amount.sum().rename(columns={"amount": "refunds"}).round(2)
 
+
+def filter_expenses(df, months=None, categories=None):
+    result = df
+    if months is not None:
+        result = result.loc[result.month.isin(months)]
+    if categories is not None:
+        result = result.loc[result.category.isin(categories)]
+    return result.copy()
+
