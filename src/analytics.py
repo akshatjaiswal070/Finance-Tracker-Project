@@ -31,3 +31,9 @@ def filter_expenses(df, months=None, categories=None):
         result = result.loc[result.category.isin(categories)]
     return result.copy()
 
+
+def largest_expenses(df, limit=5):
+    if limit < 0:
+        raise ValueError("Limit must be non-negative")
+    return df.loc[df.entry_type.eq("expense")].nlargest(limit, "amount")
+
