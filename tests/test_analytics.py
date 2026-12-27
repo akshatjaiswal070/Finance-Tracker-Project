@@ -39,3 +39,8 @@ class TestSpendingShares(unittest.TestCase):
         df = pd.DataFrame({"category": ["food"], "signed_amount": [0]})
         self.assertEqual(spending_shares(df).share_pct.tolist(), [0])
 
+class TestRollingDailySpend(unittest.TestCase):
+    def test_fills_missing_days(self):
+        df = pd.DataFrame({"date": ["2026-01-01", "2026-01-03"], "signed_amount": [5, 7]})
+        self.assertEqual(rolling_daily_spend(df, 2).rolling_spend.tolist(), [5, 5, 7])
+
