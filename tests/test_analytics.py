@@ -29,3 +29,8 @@ class TestExpenseFiltering(unittest.TestCase):
         self.assertTrue(filter_expenses(df, categories=[]).empty)
         self.assertEqual(len(filter_expenses(df)), 1)
 
+class TestLargestExpenses(unittest.TestCase):
+    def test_excludes_refunds(self):
+        df = pd.DataFrame({"entry_type": ["refund", "expense"], "amount": [20, 5]})
+        self.assertEqual(largest_expenses(df).amount.tolist(), [5])
+
