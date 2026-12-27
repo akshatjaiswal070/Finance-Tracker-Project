@@ -23,3 +23,9 @@ class TestRefundTotals(unittest.TestCase):
         df = pd.DataFrame({"month": ["2026-01"] * 2, "entry_type": ["expense", "refund"], "amount": [10, 4]})
         self.assertEqual(refund_totals(df).refunds.tolist(), [4])
 
+class TestExpenseFiltering(unittest.TestCase):
+    def test_empty_selection(self):
+        df = pd.DataFrame({"month": ["2026-01"], "category": ["food"]})
+        self.assertTrue(filter_expenses(df, categories=[]).empty)
+        self.assertEqual(len(filter_expenses(df)), 1)
+
