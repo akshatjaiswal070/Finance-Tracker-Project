@@ -45,3 +45,14 @@ def spending_shares(df):
     result["share_pct"] = (positive / total * 100).round(2) if total else 0.0
     return result
 
+
+def rolling_daily_spend(df, days=7):
+    if days < 1:
+        raise ValueError("Days must be positive")
+    result = daily_totals(df)
+    if result.empty:
+        return result.assign(rolling_spend=pd.Series(dtype=float))
+    series = result.set_index(pd.to_datetime(result.date)).net_expense
+    series = series.resample("D").sum().rolling(days, min_periods=1).sum()
+    return series.rename("rolling_spend").rename_axis("date").reset_index()
+
