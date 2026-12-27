@@ -8,3 +8,13 @@ def category_totals(df):
 def daily_totals(df):
     return df.groupby("date", as_index=False).signed_amount.sum().rename(columns={"signed_amount": "net_expense"}).round(2)
 
+
+def budget_status(summary, budget):
+    if budget < 0:
+        raise ValueError("Budget must be non-negative")
+    result = summary.copy()
+    result["budget"] = budget
+    result["remaining"] = (budget - result["net_expense"]).round(2)
+    result["status"] = result.remaining.lt(0).map({True: "BREACH", False: "OK"})
+    return result
+
