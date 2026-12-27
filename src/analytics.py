@@ -56,3 +56,9 @@ def rolling_daily_spend(df, days=7):
     series = series.resample("D").sum().rolling(days, min_periods=1).sum()
     return series.rename("rolling_spend").rename_axis("date").reset_index()
 
+
+def monthly_changes(df):
+    result = df.sort_values("month").copy()
+    result["change"] = result.net_expense.diff().round(2)
+    return result
+
