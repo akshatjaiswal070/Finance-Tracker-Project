@@ -62,3 +62,11 @@ def monthly_changes(df):
     result["change"] = result.net_expense.diff().round(2)
     return result
 
+
+def budget_utilisation(summary, budget):
+    if budget <= 0:
+        raise ValueError("Budget must be positive")
+    result = summary.copy()
+    result["utilisation_pct"] = (result.net_expense / budget * 100).round(2)
+    return result
+
