@@ -18,3 +18,7 @@ def budget_status(summary, budget):
     result["status"] = result.remaining.lt(0).map({True: "BREACH", False: "OK"})
     return result
 
+
+def refund_totals(df):
+    return df.loc[df.entry_type.eq("refund")].groupby("month", as_index=False).amount.sum().rename(columns={"amount": "refunds"}).round(2)
+
