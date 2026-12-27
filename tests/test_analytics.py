@@ -11,3 +11,10 @@ class TestDailyTotals(unittest.TestCase):
         df = pd.DataFrame({"date": ["2026-01-01", "2026-01-01"], "signed_amount": [2, 3]})
         self.assertEqual(daily_totals(df).net_expense.tolist(), [5])
 
+class TestBudgetStatus(unittest.TestCase):
+    def test_boundary(self):
+        result = budget_status(pd.DataFrame({"net_expense": [10, 11]}), 10)
+        self.assertEqual(result.status.tolist(), ["OK", "BREACH"])
+        with self.assertRaises(ValueError):
+            budget_status(result, -1)
+
