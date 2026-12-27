@@ -44,3 +44,8 @@ class TestRollingDailySpend(unittest.TestCase):
         df = pd.DataFrame({"date": ["2026-01-01", "2026-01-03"], "signed_amount": [5, 7]})
         self.assertEqual(rolling_daily_spend(df, 2).rolling_spend.tolist(), [5, 5, 7])
 
+class TestMonthlyChanges(unittest.TestCase):
+    def test_sorted_difference(self):
+        df = pd.DataFrame({"month": ["2026-02", "2026-01"], "net_expense": [8, 5]})
+        self.assertEqual(monthly_changes(df).change.iloc[-1], 3)
+
