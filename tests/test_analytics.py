@@ -49,3 +49,10 @@ class TestMonthlyChanges(unittest.TestCase):
         df = pd.DataFrame({"month": ["2026-02", "2026-01"], "net_expense": [8, 5]})
         self.assertEqual(monthly_changes(df).change.iloc[-1], 3)
 
+class TestBudgetUtilisation(unittest.TestCase):
+    def test_percentage(self):
+        df = pd.DataFrame({"net_expense": [25]})
+        self.assertEqual(budget_utilisation(df, 100).utilisation_pct.iloc[0], 25)
+        with self.assertRaises(ValueError):
+            budget_utilisation(df, 0)
+

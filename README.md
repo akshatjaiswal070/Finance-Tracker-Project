@@ -132,3 +132,12 @@ All financial records are synthetic and intended for educational use. No real fi
 **Project 09 · Personal Finance Analytics**
 
 </div>
+
+
+## Expense analytics
+
+The dashboard uses `src/analytics.py` for filtered totals, budget status and the
+largest expenses. The module also provides daily totals, refund totals, spending
+shares, rolling spend, monthly changes and budget utilisation.
+
+Run the test suite with `python -m pytest` after installing requirements.
