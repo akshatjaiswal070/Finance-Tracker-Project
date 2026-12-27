@@ -18,3 +18,8 @@ class TestBudgetStatus(unittest.TestCase):
         with self.assertRaises(ValueError):
             budget_status(result, -1)
 
+class TestRefundTotals(unittest.TestCase):
+    def test_only_refunds(self):
+        df = pd.DataFrame({"month": ["2026-01"] * 2, "entry_type": ["expense", "refund"], "amount": [10, 4]})
+        self.assertEqual(refund_totals(df).refunds.tolist(), [4])
+
